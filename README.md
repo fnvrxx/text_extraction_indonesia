@@ -2,6 +2,13 @@
 
 Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan YOLO untuk deteksi layout dokumen. Dioptimalkan untuk **foto dokumen dengan pencahayaan rendah (low light)**.
 
+## PR
+
+[ ] Training model dengan data dokumen Indonesia
+[ ] Ganti YoloV11
+[ ] Fix issue terkait web (hanya stuck di upload document)
+[ ] Fix tidak memerlukan save dokumen ke database. Langsung aja(?) -> imposibble
+
 ## ✨ Fitur Utama
 
 - 🔍 **OCR Hybrid**: Menggunakan Tesseract dan EasyOCR untuk akurasi maksimal
@@ -15,6 +22,7 @@ Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan Y
 ## 🛠️ Technology Stack
 
 ### Backend
+
 - **FastAPI**: Modern Python web framework
 - **Tesseract OCR**: Engine OCR utama
 - **EasyOCR**: OCR alternatif untuk akurasi lebih baik
@@ -23,6 +31,7 @@ Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan Y
 - **Pandas & OpenPyXL**: Excel processing
 
 ### Frontend
+
 - **React 18**: Modern UI library
 - **Vite**: Fast build tool
 - **Axios**: HTTP client
@@ -54,7 +63,7 @@ sudo apt-get install poppler-utils
 ### 1. Clone Repository
 
 ```bash
-cd /Users/fajaradiesantosa/Documents/project/text_extraction
+git clone https://github.com/fnvrxx/text_extraction_indonesia.git
 ```
 
 ### 2. Setup Backend
@@ -80,6 +89,7 @@ npm install
 ### Development Mode
 
 **Terminal 1 - Backend:**
+
 ```bash
 # From project root
 source venv/bin/activate
@@ -87,6 +97,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 **Terminal 2 - Frontend:**
+
 ```bash
 cd frontend
 npm run dev
@@ -109,6 +120,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ## 📖 API Documentation
 
 Setelah backend berjalan, akses dokumentasi API interaktif di:
+
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 
