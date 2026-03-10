@@ -4,12 +4,10 @@ PDF Processor with OCR support for scanned documents
 import cv2
 import numpy as np
 from pdf2image import convert_from_path
-import PyPDF2
 import pdfplumber
 from typing import List, Dict, Optional
 import logging
 from pathlib import Path
-import tempfile
 
 from .ocr_service import OCRService
 from .yolo_service import YOLOService

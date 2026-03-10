@@ -47,7 +47,7 @@ class OCRService:
         image: np.ndarray,
         lang: str = 'ind+eng',
         config: str = '--oem 3 --psm 6'
-    ) -> Dict[str, any]:
+    ) -> Dict[str, Any]:
         """
         Extract text using Tesseract OCR
         
@@ -118,7 +118,7 @@ class OCRService:
         self,
         image: np.ndarray,
         detail: int = 1
-    ) -> Dict[str, any]:
+    ) -> Dict[str, Any]:
         """
         Extract text using EasyOCR
         
@@ -194,7 +194,7 @@ class OCRService:
         image: np.ndarray,
         enhance: bool = True,
         use_both: bool = True
-    ) -> Dict[str, any]:
+    ) -> Dict[str, Any]:
         """
         Hybrid OCR using both engines and selecting best result
         
@@ -240,7 +240,7 @@ class OCRService:
         file_path: str,
         enhance: bool = True,
         use_both: bool = True
-    ) -> Dict[str, any]:
+    ) -> Dict[str, Any]:
         """
         Extract text from image file
         
@@ -271,7 +271,7 @@ class OCRService:
     def visualize_results(
         self,
         image: np.ndarray,
-        ocr_result: Dict[str, any],
+        ocr_result: Dict[str, Any],
         output_path: Optional[str] = None
     ) -> np.ndarray:
         """

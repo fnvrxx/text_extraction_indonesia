@@ -230,7 +230,7 @@ function App() {
                 </main>
 
                 <footer className="footer">
-                    <p>Powered by OCR (Tesseract + EasyOCR) and YOLOv8</p>
+                    <p>Powered by OCR (Tesseract + EasyOCR) and YOLOv11</p>
                     <p>Optimized for low-light document photos</p>
                 </footer>
             </div>

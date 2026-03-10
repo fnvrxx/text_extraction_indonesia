@@ -229,7 +229,7 @@ cp runs/.../best.pt models/document_layout.pt
 ## 🎓 Learning Resources
 
 **Video Tutorials:**
-- YOLOv8 Training: https://www.youtube.com/watch?v=wuZtUMEiKWY
+- YOLOv11 Training: https://www.youtube.com/watch?v=wuZtUMEiKWY
 - Custom Dataset: https://www.youtube.com/watch?v=gRAyOPjQ9_s
 
 **Documentation:**

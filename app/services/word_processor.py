@@ -2,8 +2,6 @@
 Word Document Processor
 """
 from docx import Document
-from docx.table import Table
-from docx.text.paragraph import Paragraph
 from typing import Dict, List
 import logging
 from pathlib import Path

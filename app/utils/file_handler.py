@@ -5,7 +5,7 @@ import os
 import uuid
 import shutil
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Tuple
 import logging
 from fastapi import UploadFile
 
@@ -107,7 +107,7 @@ class FileHandler:
             logger.error(f"Cleanup failed for job {job_id}: {str(e)}")
     
     @staticmethod
-    def validate_file(upload_file: UploadFile) -> tuple[bool, str]:
+    def validate_file(upload_file: UploadFile) -> Tuple[bool, str]:
         """
         Validate uploaded file
         

@@ -40,14 +40,14 @@ def train_model(
         resume: Resume from last checkpoint
     """
     print("="*60)
-    print(f"Training YOLOv8{model_size} for Document Layout Detection")
+    print(f"Training YOLOv11{model_size} for Document Layout Detection")
     print("="*60)
     
     # Check GPU
     has_gpu = check_gpu()
     
     # Load model
-    model_path = f'yolov8{model_size}.pt'
+    model_path = f'yolo11{model_size}.pt'
     print(f"\nLoading model: {model_path}")
     model = YOLO(model_path)
     
@@ -180,15 +180,14 @@ if __name__ == '__main__':
     
     args = parser.parse_args()
     
-    if args.eval:
+    if args.eval and args.test:
+        # Test mode: evaluate model on single image
+        test_model(args.eval, args.test)
+    elif args.eval:
         # Evaluate mode
         evaluate_model(args.eval, args.data)
     elif args.test:
-        # Test mode
-        if not args.eval:
-            print("Error: --eval required with --test")
-        else:
-            test_model(args.eval, args.test)
+        print("Error: --eval (model path) required with --test")
     else:
         # Training mode
         train_model(

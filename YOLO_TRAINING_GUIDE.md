@@ -2,7 +2,7 @@
 
 ## 📋 Overview
 
-Panduan lengkap untuk melatih custom YOLOv8 model yang dapat mendeteksi elemen-elemen dokumen Indonesia seperti:
+Panduan lengkap untuk melatih custom YOLOv11 model yang dapat mendeteksi elemen-elemen dokumen Indonesia seperti:
 - Tabel
 - Paragraf teks
 - Header/Footer
@@ -13,7 +13,7 @@ Panduan lengkap untuk melatih custom YOLOv8 model yang dapat mendeteksi elemen-e
 
 ## 🎯 Mengapa Custom Model?
 
-**Pre-trained YOLO** (seperti YOLOv8n) dilatih untuk general object detection (mobil, orang, dll), bukan untuk document layouts.
+**Pre-trained YOLO** (seperti YOLOv11n) dilatih untuk general object detection (mobil, orang, dll), bukan untuk document layouts.
 
 **Custom Model** akan:
 - ✅ Lebih akurat untuk dokumen Indonesia
@@ -209,8 +209,8 @@ Buat `train_yolo.py`:
 from ultralytics import YOLO
 
 # Load pre-trained model (transfer learning)
-model = YOLO('yolov8n.pt')  # nano model (fastest)
-# atau: yolov8s.pt (small), yolov8m.pt (medium), yolov8l.pt (large)
+model = YOLO('yolo11n.pt')  # nano model (fastest)
+# atau: yolo11s.pt (small), yolo11m.pt (medium), yolo11l.pt (large), yolo11x.pt (xlarge)
 
 # Train
 results = model.train(
@@ -409,7 +409,7 @@ configs = [
 ]
 
 for config in configs:
-    model = YOLO('yolov8n.pt')
+    model = YOLO('yolo11n.pt')
     model.train(data='document_dataset.yaml', **config)
 ```
 
@@ -459,8 +459,8 @@ model.train(
 
 ```python
 # Train multiple models
-model1 = YOLO('yolov8n.pt').train(...)
-model2 = YOLO('yolov8s.pt').train(...)
+model1 = YOLO('yolo11n.pt').train(...)
+model2 = YOLO('yolo11s.pt').train(...)
 
 # Use both for prediction
 results1 = model1.predict(image)
@@ -498,7 +498,7 @@ combined = combine_predictions(results1, results2)
 
 ### Tutorials
 
-1. **YOLOv8 Official Docs**
+1. **YOLOv11 Official Docs**
    - https://docs.ultralytics.com
 
 2. **Custom Training Guide**
@@ -542,7 +542,7 @@ echo "Done! Model saved to runs/detect/document_layout_v1/weights/best.pt"
 - [ ] Annotate dengan LabelImg/Roboflow
 - [ ] Split dataset (80/15/5)
 - [ ] Create dataset.yaml
-- [ ] Train YOLOv8 model
+- [ ] Train YOLOv11 model
 - [ ] Evaluate mAP > 0.7
 - [ ] Test pada dokumen real
 - [ ] Integrate ke project

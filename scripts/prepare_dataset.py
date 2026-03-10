@@ -20,7 +20,7 @@ def create_dataset_structure(base_path='dataset'):
     ]
     
     for folder in folders:
-        Path((base_path) / folder).mkdir(parents=True, exist_ok=True)
+        (Path(base_path) / folder).mkdir(parents=True, exist_ok=True)
     
     print(f"✓ Created dataset structure in {base_path}/")
 

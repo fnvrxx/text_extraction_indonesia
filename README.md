@@ -2,12 +2,12 @@
 
 Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan YOLO untuk deteksi layout dokumen. Dioptimalkan untuk **foto dokumen dengan pencahayaan rendah (low light)**.
 
-## PR
+## PR / Roadmap
 
-[ ] Training model dengan data dokumen Indonesia
-[ ] Ganti YoloV11
-[ ] Fix issue terkait web (hanya stuck di upload document)
-[ ] Fix tidak memerlukan save dokumen ke database. Langsung aja(?) -> imposibble
+- [ ] Training model dengan data dokumen Indonesia
+- [x] Upgrade ke YOLOv11
+- [ ] Fix issue terkait web (stuck di upload document)
+- [ ] Integrasi database untuk persistensi job
 
 ## ✨ Fitur Utama
 
@@ -26,7 +26,7 @@ Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan Y
 - **FastAPI**: Modern Python web framework
 - **Tesseract OCR**: Engine OCR utama
 - **EasyOCR**: OCR alternatif untuk akurasi lebih baik
-- **YOLOv8**: Object detection untuk layout analysis
+- **YOLOv11**: Object detection untuk layout analysis
 - **OpenCV**: Image processing dan enhancement
 - **Pandas & OpenPyXL**: Excel processing
 
@@ -225,11 +225,12 @@ MIT License
 ## 👨‍💻 Author
 
 Fajar Adie Santosa
+with help Claude Code
 
 ## 🙏 Acknowledgments
 
 - Tesseract OCR Team
 - EasyOCR by JaidedAI
-- Ultralytics YOLOv8
+- Ultralytics YOLOv11
 - FastAPI Framework
 - React Team

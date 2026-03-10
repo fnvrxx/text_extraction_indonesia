@@ -44,10 +44,10 @@ class YOLOService:
                 logger.info(f"Loading custom YOLO model from: {self.model_path}")
                 self._model = YOLO(self.model_path)
             else:
-                # Use pre-trained YOLOv8 for general object detection
+                # Use pre-trained YOLOv11 for general object detection
                 # For production, you'd want a model trained on document layouts
-                logger.info("Loading YOLOv8n model (general purpose)")
-                self._model = YOLO('yolov8n.pt')
+                logger.info("Loading YOLOv11n model (general purpose)")
+                self._model = YOLO('yolo11n.pt')
         return self._model
     
     def detect_layout(

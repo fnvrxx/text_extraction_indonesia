@@ -5,7 +5,6 @@ Specialized for low-light document photos with advanced pre-processing
 import cv2
 import numpy as np
 from PIL import Image
-from skimage import exposure, filters
 from typing import Tuple, Optional
 import logging
 
@@ -125,6 +124,8 @@ class ImageEnhancer:
     def deskew(self, image: np.ndarray) -> np.ndarray:
         """Detect and correct skew in document images"""
         coords = np.column_stack(np.where(image > 0))
+        if coords.size == 0:
+            return image
         angle = cv2.minAreaRect(coords)[-1]
         
         if angle < -45:
