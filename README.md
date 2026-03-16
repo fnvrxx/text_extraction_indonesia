@@ -1,40 +1,81 @@
 # OCR + YOLO Document Extraction System
 
-Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan YOLO untuk deteksi layout dokumen. Dioptimalkan untuk **foto dokumen dengan pencahayaan rendah (low light)**.
-
-## PR / Roadmap
-
-- [ ] Training model dengan data dokumen Indonesia
-- [x] Upgrade ke YOLOv11
-- [ ] Fix issue terkait web (stuck di upload document)
-- [ ] Integrasi database untuk persistensi job
+Sistem ekstraksi data otomatis dari dokumen PDF, Excel, dan Word menggunakan OCR hybrid dan YOLO untuk deteksi layout. Dioptimalkan untuk **foto dokumen dengan pencahayaan rendah (low-light)** dan **dokumen berbahasa Indonesia**.
 
 ---
 
-## End-to-End Guide
+## Fitur Utama
 
-### Step 1 — Install System Dependencies
+| Fitur | Keterangan |
+|---|---|
+| OCR Hybrid | Tesseract + EasyOCR — otomatis pilih hasil terbaik |
+| YOLO Layout Detection | Deteksi teks, tabel, header, footer, gambar, stempel, tanda tangan |
+| Low-Light Enhancement | 7-stage pipeline: gamma, CLAHE, bilateral filter, adaptive threshold, morphology, deskew, shadow removal |
+| Multi-Format | PDF (teks & scan), Excel (.xlsx/.xls), Word (.docx) |
+| Preview Inline | Lihat hasil ekstraksi langsung di browser sebelum download |
+| Export Excel | Semua hasil otomatis di-export ke `.xlsx` |
+| Web Interface | UI drag & drop dengan progress real-time |
+| REST API | Full API dengan Swagger docs di `/docs` |
+
+---
+
+## Tech Stack
+
+| Layer | Teknologi | Versi |
+|---|---|---|
+| Backend | FastAPI | 0.109.0 |
+| Runtime | Python | 3.12+ |
+| OCR | Tesseract OCR + EasyOCR | - |
+| Detection | YOLOv11 (Ultralytics) | 8.3.0+ |
+| Computer Vision | OpenCV | 4.9.0+ |
+| Data | Pandas + OpenPyXL | - |
+| Frontend | React + Vite | 18.2 + 5.0 |
+| HTTP Client | Axios | - |
+
+---
+
+## Prasyarat Sistem
+
+| Komponen | Minimum | Catatan |
+|---|---|---|
+| Python | 3.10+ | Disarankan 3.12 |
+| Node.js | 18+ | Untuk frontend |
+| RAM | 4 GB | 8 GB disarankan untuk EasyOCR |
+| GPU (opsional) | NVIDIA CUDA | Mempercepat OCR & training YOLO |
+| OS | Linux / macOS / Windows (WSL2) | WSL2 direkomendasikan untuk Windows |
+
+---
+
+## Setup & Menjalankan Aplikasi
+
+### 1. Install System Dependencies
+
+**Ubuntu / Debian / WSL2:**
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+    tesseract-ocr \
+    tesseract-ocr-ind \
+    tesseract-ocr-eng \
+    poppler-utils \
+    libgl1-mesa-glx \
+    libglib2.0-0
+```
 
 **macOS:**
 ```bash
 brew install tesseract tesseract-lang poppler
 ```
 
-**Ubuntu/Debian:**
+Verifikasi:
 ```bash
-sudo apt-get update
-sudo apt-get install tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng poppler-utils
-```
-
-Verifikasi instalasi:
-```bash
-tesseract --version
-pdftoppm -h
+tesseract --version     # harus muncul versi
+pdftoppm -h             # harus muncul help poppler
 ```
 
 ---
 
-### Step 2 — Clone Repository
+### 2. Clone Repository
 
 ```bash
 git clone https://github.com/fnvrxx/text_extraction_indonesia.git
@@ -43,29 +84,36 @@ cd text_extraction_indonesia
 
 ---
 
-### Step 3 — Setup Backend (Python)
+### 3. Setup Backend
 
 ```bash
 # Buat virtual environment
 python3 -m venv venv
 
-# Aktifkan virtual environment
-source venv/bin/activate        # macOS/Linux
+# Aktifkan
+source venv/bin/activate          # Linux / macOS / WSL2
 # atau
-venv\Scripts\activate           # Windows
+venv\Scripts\activate             # Windows (CMD)
 
-# Install dependencies Python
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-Verifikasi backend bisa jalan:
+Verifikasi komponen backend:
 ```bash
 python test_components.py
 ```
 
+Output yang diharapkan:
+```
+✓ Image enhancement OK
+✓ OCR Service initialized
+✓ Tesseract working
+```
+
 ---
 
-### Step 4 — Setup Frontend (React)
+### 4. Setup Frontend
 
 ```bash
 cd frontend
@@ -75,7 +123,7 @@ cd ..
 
 ---
 
-### Step 5 — Jalankan Aplikasi
+### 5. Jalankan Aplikasi
 
 Buka **dua terminal** secara bersamaan.
 
@@ -91,122 +139,318 @@ cd frontend
 npm run dev
 ```
 
-Akses aplikasi:
-- **Web App**: http://localhost:3000
-- **API Docs (Swagger)**: http://localhost:8000/docs
-- **Health Check**: http://localhost:8000/health
+Akses:
+| URL | Keterangan |
+|---|---|
+| http://localhost:5173 | Web App (UI) |
+| http://localhost:8000/docs | Swagger API Docs |
+| http://localhost:8000/health | Health check |
+| http://localhost:8000/api/debug/yolo | Status YOLO |
 
 ---
 
-### Step 6 — Gunakan Aplikasi (UI)
+### 6. Cara Pakai (UI)
 
-1. **Upload File**
-   - Buka http://localhost:3000
-   - Drag & drop file PDF / Excel / Word ke area upload
-   - Atau klik untuk browse file (maks 50MB)
-
-2. **Pilih Processing Options**
-   - **Enhance Low-Light Images** — Aktifkan jika foto dokumen gelap/kurang cahaya
-   - **Use YOLO Layout Detection** — Gunakan YOLO untuk deteksi tabel & struktur
-   - **Force OCR** — Paksa OCR meski PDF sudah berisi teks
-   - **Use Both OCR Engines** — Bandingkan Tesseract & EasyOCR (lebih lambat)
-
-3. **Mulai Proses**
-   - Klik tombol **"Start Extraction"**
-   - Pantau progress bar hingga selesai
-
-4. **Download Hasil**
-   - Klik tombol **"Download Excel"**
-   - File `.xlsx` berisi hasil ekstraksi teks/tabel
+1. **Upload** — Drag & drop file PDF / Excel / Word (maks 50 MB)
+2. **Pilih opsi processing:**
+   - `Enhance Low-Light` — aktifkan untuk foto dokumen gelap
+   - `Use YOLO Layout Detection` — deteksi struktur layout otomatis
+   - `Force OCR` — paksa OCR meski PDF sudah berisi teks digital
+   - `Use Both OCR Engines` — bandingkan Tesseract & EasyOCR (lebih lambat, lebih akurat)
+3. **Klik "Start Extraction"** — pantau progress bar
+4. **Preview** — klik "Show Extracted Content" untuk melihat hasil sebelum download
+5. **Download** — klik "Download Excel" untuk file `.xlsx`
 
 ---
 
-### Step 7 — Gunakan via API (Opsional)
+### 7. Cara Pakai (API)
 
-Jika ingin menggunakan tanpa UI, gunakan curl:
-
-**Upload file:**
 ```bash
+# Upload file
 curl -X POST "http://localhost:8000/api/upload" \
   -F "file=@dokumen.pdf"
-# Response: {"job_id": "abc123", ...}
-```
+# → {"job_id": "abc123", ...}
 
-**Mulai proses:**
-```bash
+# Mulai proses
 curl -X POST "http://localhost:8000/api/process/abc123" \
   -H "Content-Type: application/json" \
   -d '{"enhance_images": true, "use_yolo": true, "force_ocr": false}'
-```
 
-**Cek status:**
-```bash
+# Cek status
 curl "http://localhost:8000/api/status/abc123"
-# Response: {"status": "completed", "progress": 100, ...}
-```
+# → {"status": "completed", "progress": 100, ...}
 
-**Download hasil:**
-```bash
+# Preview hasil (JSON)
+curl "http://localhost:8000/api/preview/abc123"
+
+# Download Excel
 curl -O "http://localhost:8000/api/download/abc123"
-```
 
-**Lihat semua job:**
-```bash
+# Lihat semua job
 curl "http://localhost:8000/api/jobs"
+
+# Hapus job
+curl -X DELETE "http://localhost:8000/api/job/abc123"
 ```
 
-**Hapus job:**
+---
+
+## Training YOLO (Custom Document Layout)
+
+Model default (`yolo11n.pt`) adalah model COCO umum. Untuk deteksi layout dokumen yang akurat, lakukan training custom.
+
+### Class yang Tersedia
+
+| ID | Class | Keterangan |
+|---|---|---|
+| 0 | text | Paragraf / blok teks |
+| 1 | table | Tabel data |
+| 2 | header | Header halaman |
+| 3 | footer | Footer halaman |
+| 4 | image | Gambar / foto dalam dokumen |
+| 5 | signature | Tanda tangan |
+| 6 | stamp | Cap / stempel |
+| 7 | form_field | Kolom form / isian |
+| 8 | title | Judul dokumen |
+| 9 | list | Daftar bullet / nomor |
+
+### Pipeline Training
+
+```
+PDF dokumen → ekstrak gambar → anotasi → split dataset → training → validasi → deploy
+```
+
+#### Step 1 — Ekstrak gambar dari PDF
+
 ```bash
-curl -X DELETE "http://localhost:8000/api/job/abc123"
+# Satu file
+python scripts/pdf_to_training_images.py \
+    --input dokumen.pdf \
+    --output raw_data/images
+
+# Seluruh folder
+python scripts/pdf_to_training_images.py \
+    --input folder_dokumen/ \
+    --output raw_data/images \
+    --dpi 150
+```
+
+#### Step 2 — Anotasi
+
+Install **LabelImg** (offline, gratis):
+```bash
+pip install labelImg
+labelImg raw_data/images raw_data/labels
+```
+
+Shortcut LabelImg:
+- `W` → gambar bounding box
+- `Ctrl+S` → simpan label
+- `D` / `A` → gambar berikutnya / sebelumnya
+
+> Simpan output sebagai format **YOLO**. LabelImg otomatis buat file `.txt` per gambar di `raw_data/labels/`.
+
+**Minimal dataset yang disarankan:** 50–100 gambar per class untuk percobaan, 300–500 untuk produksi.
+
+#### Step 3 — Prepare dataset
+
+```bash
+python scripts/prepare_dataset.py \
+    --images raw_data/images \
+    --labels raw_data/labels \
+    --output dataset
+```
+
+Struktur output:
+```
+dataset/
+├── images/train/    (80%)
+├── images/val/      (15%)
+├── images/test/     (5%)
+├── labels/train|val|test/
+└── dataset.yaml
+```
+
+#### Step 4 — Training
+
+```bash
+# GPU RTX 3050 / 4GB+ VRAM → model nano, batch 16
+python scripts/train_yolo.py \
+    --data dataset/dataset.yaml \
+    --model n \
+    --epochs 100 \
+    --batch 16
+
+# CPU only → model nano, batch lebih kecil
+python scripts/train_yolo.py \
+    --data dataset/dataset.yaml \
+    --model n \
+    --epochs 50 \
+    --batch 4
+```
+
+Progress training tampil di terminal (loss, mAP per epoch).
+
+#### Step 5 — Validasi
+
+```bash
+python scripts/train_yolo.py \
+    --eval runs/detect/document_layout/weights/best.pt \
+    --data dataset/dataset.yaml
+```
+
+Metrik hasil:
+
+| Metrik | Arti | Target |
+|---|---|---|
+| mAP50 | Akurasi deteksi @ IoU 0.5 | ≥ 0.70 |
+| mAP50-95 | Akurasi ketat | ≥ 0.50 |
+| Precision | Dari deteksi, berapa % benar | ≥ 0.75 |
+| Recall | Dari semua objek, berapa % terdeteksi | ≥ 0.70 |
+
+Grafik dan confusion matrix tersimpan di `runs/detect/document_layout/`.
+
+#### Step 6 — Deploy model terlatih
+
+Tidak perlu ubah kode. `YOLOService` otomatis mendeteksi model terlatih:
+
+```
+# Jika file ini ada → dipakai otomatis:
+runs/detect/document_layout/weights/best.pt
+```
+
+Verifikasi via API:
+```bash
+curl http://localhost:8000/api/debug/yolo
 ```
 
 ---
 
 ## Troubleshooting
 
-**Tesseract not found:**
+### Backend tidak bisa start
+
 ```bash
-# macOS
-brew install tesseract
-
-# Ubuntu
-sudo apt-get install tesseract-ocr
-```
-
-**Poppler not found (PDF gagal diproses):**
-```bash
-# macOS
-brew install poppler
-
-# Ubuntu
-sudo apt-get install poppler-utils
-```
-
-**Module not found / import error:**
-```bash
-# Pastikan virtual environment aktif
-source venv/bin/activate
+# Cek dependency
 pip install -r requirements.txt
+
+# Cek tesseract
+tesseract --version
+
+# Cek poppler (untuk PDF)
+pdftoppm -h
 ```
 
-**Frontend stuck / tidak bisa upload:**
-1. Pastikan backend berjalan di port 8000
-2. Buka DevTools browser → tab Network → cek request ke `/api/upload`
-3. Cek logs di terminal backend
-4. Lihat [DEBUGGING.md](DEBUGGING.md) untuk panduan lengkap
+### Frontend tidak bisa akses backend (CORS / 404)
 
-**Progress bar tidak bergerak:**
 ```bash
-# Cek status job secara manual
-curl "http://localhost:8000/api/status/{job_id}"
+# Pastikan backend jalan di port 8000
+curl http://localhost:8000/health
+# → {"status": "healthy"}
+```
 
-# Lihat semua jobs
-curl "http://localhost:8000/api/jobs"
+Cek `frontend/vite.config.js` — proxy harus mengarah ke `http://localhost:8000`.
+
+### Processing stuck / progress tidak bergerak
+
+```bash
+# Lihat semua job
+curl http://localhost:8000/api/jobs
+
+# Cek status job spesifik
+curl http://localhost:8000/api/status/{job_id}
+
+# Cek backend logs di terminal
+```
+
+### YOLO detect 0 region
+
+Ini normal untuk model default (COCO). PDF tetap diproses via fallback whole-page OCR.
+Untuk deteksi layout yang akurat, lakukan [Training YOLO](#training-yolo-custom-document-layout).
+
+Cek status YOLO:
+```bash
+curl http://localhost:8000/api/debug/yolo
+```
+
+### EasyOCR lambat saat pertama kali
+
+EasyOCR mengunduh model (~100MB) saat pertama dipakai. Setelah itu tersimpan di cache.
+
+### WSL2 — GUI LabelImg tidak muncul
+
+Install X server di Windows (VcXsrv atau WSLg di Windows 11):
+```bash
+# Windows 11 — WSLg sudah built-in, langsung jalankan:
+labelImg raw_data/images raw_data/labels
 ```
 
 ---
 
-## Docker (Alternatif)
+## API Endpoints
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/` | Info API |
+| GET | `/health` | Health check |
+| POST | `/api/upload` | Upload file |
+| POST | `/api/process/{job_id}` | Mulai processing |
+| GET | `/api/status/{job_id}` | Cek status job |
+| GET | `/api/preview/{job_id}` | Preview hasil ekstraksi (JSON) |
+| GET | `/api/download/{job_id}` | Download hasil Excel |
+| GET | `/api/jobs` | List semua job |
+| DELETE | `/api/job/{job_id}` | Hapus job |
+| GET | `/api/debug/yolo` | Diagnostik YOLO |
+
+---
+
+## Project Structure
+
+```
+text_extraction_indonesia/
+├── app/
+│   ├── main.py                  # FastAPI app, semua endpoints
+│   ├── models/
+│   │   └── schemas.py           # Pydantic schemas
+│   ├── services/
+│   │   ├── yolo_service.py      # YOLO layout detection
+│   │   ├── ocr_service.py       # OCR (Tesseract + EasyOCR)
+│   │   ├── image_enhancer.py    # Low-light enhancement pipeline
+│   │   ├── pdf_processor.py     # PDF processing + fallback OCR
+│   │   ├── excel_processor.py   # Excel processing
+│   │   ├── word_processor.py    # Word processing
+│   │   └── export_service.py    # Export ke Excel
+│   └── utils/
+│       └── file_handler.py      # Upload / cleanup files
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx              # Main component
+│   │   ├── App.css              # Global styles
+│   │   ├── components/
+│   │   │   ├── FileUpload.jsx
+│   │   │   ├── ProcessingOptions.jsx
+│   │   │   ├── ProgressBar.jsx
+│   │   │   └── ResultPreview.jsx   # Preview inline hasil ekstraksi
+│   │   └── services/
+│   │       └── api.js           # API client (axios)
+│   ├── vite.config.js
+│   └── package.json
+├── scripts/
+│   ├── pdf_to_training_images.py   # Ekstrak PDF → gambar untuk anotasi
+│   ├── prepare_dataset.py          # Siapkan dataset YOLO (split train/val/test)
+│   └── train_yolo.py               # Training, evaluasi, test model
+├── test_backend.py              # End-to-end API test
+├── test_components.py           # Unit test komponen backend
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── DEBUGGING.md                 # Panduan debugging detail
+└── README.md
+```
+
+---
+
+## Docker
 
 ```bash
 # Build dan jalankan semua service
@@ -217,87 +461,35 @@ docker-compose up --build
 
 ---
 
-## Cloud Deployment
+## Deployment
 
 ### Railway
-1. Push code ke GitHub
-2. Connect repository di [railway.app](https://railway.app)
-3. Deploy otomatis
+
+```bash
+# Push ke GitHub, lalu connect repo di railway.app
+git push origin main
+```
 
 ### Render
-1. Create new Web Service → connect repo
-2. Build command: `pip install -r requirements.txt && cd frontend && npm install && npm run build`
-3. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+- Build command: `pip install -r requirements.txt && cd frontend && npm install && npm run build`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 
 ---
 
-## Fitur Utama
+## Roadmap
 
-- **OCR Hybrid** — Tesseract + EasyOCR untuk akurasi maksimal
-- **YOLO Layout Detection** — Deteksi otomatis tabel, teks, dan struktur dokumen
-- **Low-Light Enhancement** — Pre-processing untuk foto gelap/low light
-- **Multi-Format** — PDF, Excel (.xlsx, .xls), Word (.docx)
-- **Export Excel** — Hasil ekstraksi otomatis di-export ke `.xlsx`
-- **Web Interface** — UI modern dengan drag & drop
-- **Real-time Progress** — Monitor progress ekstraksi secara live
-
-### Image Enhancement Pipeline (untuk foto low-light)
-1. Gamma Correction — tingkatkan brightness
-2. CLAHE — Contrast Limited Adaptive Histogram Equalization
-3. Bilateral Filter — noise reduction dengan preservasi edges
-4. Adaptive Thresholding — pisahkan teks dari background
-5. Morphological Operations — cleanup hasil
-6. Deskewing — koreksi kemiringan dokumen
-7. Shadow Removal — hilangkan bayangan
-
----
-
-## Tech Stack
-
-| Layer | Teknologi |
-|---|---|
-| Backend | FastAPI, Python 3.8+ |
-| OCR | Tesseract OCR, EasyOCR |
-| Detection | YOLOv11 (Ultralytics) |
-| Image Processing | OpenCV |
-| Data | Pandas, OpenPyXL |
-| Frontend | React 18, Vite |
-| HTTP Client | Axios |
-| File Upload | React Dropzone |
-
----
-
-## Project Structure
-
-```
-text_extraction/
-├── app/
-│   ├── main.py                 # FastAPI application & endpoints
-│   ├── models/
-│   │   └── schemas.py          # Pydantic models
-│   ├── services/
-│   │   ├── image_enhancer.py   # Low-light enhancement
-│   │   ├── ocr_service.py      # OCR processing
-│   │   ├── yolo_service.py     # YOLO layout detection
-│   │   ├── pdf_processor.py    # PDF processing
-│   │   ├── excel_processor.py  # Excel processing
-│   │   ├── word_processor.py   # Word processing
-│   │   └── export_service.py   # Excel export
-│   └── utils/
-│       └── file_handler.py     # File management
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx             # Main React component
-│   │   ├── App.css             # Styling
-│   │   ├── components/         # UI components
-│   │   └── services/           # API client
-│   └── package.json
-├── uploads/                    # Uploaded files (auto-created)
-├── results/                    # Extraction results (auto-created)
-├── requirements.txt
-├── QUICKSTART.md
-└── DEBUGGING.md
-```
+- [x] Backend FastAPI + OCR hybrid (Tesseract + EasyOCR)
+- [x] YOLO layout detection dengan fallback OCR
+- [x] Low-light image enhancement (7-stage)
+- [x] Web UI drag & drop + real-time progress
+- [x] Preview inline hasil ekstraksi
+- [x] Training pipeline YOLO (scripts lengkap)
+- [x] Debug endpoint `/api/debug/yolo`
+- [ ] Training model dengan dataset dokumen Indonesia
+- [ ] Fine-tune augmentation untuk foto low-light yang ekstrem
+- [ ] Batch processing (multiple files sekaligus)
+- [ ] Authentication & multi-user support
 
 ---
 
@@ -311,8 +503,8 @@ Fajar Adie Santosa — with help of Claude Code
 
 ## Acknowledgments
 
-- Tesseract OCR Team
-- EasyOCR by JaidedAI
-- Ultralytics YOLOv11
-- FastAPI Framework
-- React Team
+- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
+- [EasyOCR by JaidedAI](https://github.com/JaidedAI/EasyOCR)
+- [Ultralytics YOLOv11](https://github.com/ultralytics/ultralytics)
+- [FastAPI](https://fastapi.tiangolo.com)
+- [React](https://react.dev)

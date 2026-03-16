@@ -15,24 +15,39 @@ logger = logging.getLogger(__name__)
 class YOLOService:
     """YOLO-based document layout analysis"""
     
-    # Document element classes
+    # Document element classes — must match dataset/dataset.yaml
     CLASSES = {
         0: 'text',
         1: 'table',
-        2: 'figure',
-        3: 'header',
-        4: 'footer',
-        5: 'list'
+        2: 'header',
+        3: 'footer',
+        4: 'image',
+        5: 'signature',
+        6: 'stamp',
+        7: 'form_field',
+        8: 'title',
+        9: 'list'
     }
     
+    # Default path for trained document-layout model
+    TRAINED_MODEL_PATH = 'runs/detect/document_layout/weights/best.pt'
+
     def __init__(self, model_path: Optional[str] = None):
         """
-        Initialize YOLO service
-        
+        Initialize YOLO service.
+        Automatically uses trained document-layout model if available,
+        otherwise falls back to yolo11n.pt (COCO general-purpose).
+
         Args:
-            model_path: Path to custom YOLO model, or None for default
+            model_path: Explicit path to a YOLO model; auto-detect if None
         """
-        self.model_path = model_path
+        if model_path is not None:
+            self.model_path = model_path
+        elif Path(self.TRAINED_MODEL_PATH).exists():
+            self.model_path = self.TRAINED_MODEL_PATH
+            logger.info(f"Found trained document model: {self.TRAINED_MODEL_PATH}")
+        else:
+            self.model_path = None  # will fall back to yolo11n.pt
         self._model = None
         logger.info("YOLO Service initialized")
     

@@ -128,13 +128,13 @@ Check browser console untuk melihat flow lengkap.
 
 ### Quick Fix Checklist
 
-- [ ] Backend running di port 8000?
-- [ ] Frontend running di port 3000?
-- [ ] Dependencies installed (pip install -r requirements.txt)?
-- [ ] Tesseract installed?
-- [ ] Browser console clear dari errors?
-- [ ] Network requests successful (200 status)?
-- [ ] Backend logs showing processing?
+- [x] Backend running di port 8000?
+- [x] Frontend running di port 3000?
+- [x] Dependencies installed (pip install -r requirements.txt) (Syarat harus python3)?
+- [x] Tesseract installed?
+- [x] Browser console clear dari errors?
+- [x] Network requests successful (200 status)?
+- [x] Backend logs showing processing?
 
 ### Get Help
 

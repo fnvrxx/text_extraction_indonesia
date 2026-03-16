@@ -110,23 +110,36 @@ class PDFProcessor:
                         extract_regions=True
                     )
                     page_data['layout'] = layout_analysis
-                    
-                    # OCR each region separately for better accuracy
-                    regions_text = []
-                    for region in layout_analysis.get('regions', []):
-                        region_ocr = self.ocr_service.extract_text_hybrid(
-                            region['image'],
+
+                    regions = layout_analysis.get('regions', [])
+                    if regions:
+                        # OCR each region separately for better accuracy
+                        regions_text = []
+                        for region in regions:
+                            region_ocr = self.ocr_service.extract_text_hybrid(
+                                region['image'],
+                                enhance=enhance_images,
+                                use_both=False  # Use only Tesseract for speed
+                            )
+                            regions_text.append({
+                                'class': region['class_name'],
+                                'text': region_ocr['text'],
+                                'confidence': region_ocr['confidence']
+                            })
+                        page_data['regions_text'] = regions_text
+                        page_data['text'] = '\n\n'.join([r['text'] for r in regions_text])
+                    else:
+                        # YOLO found no regions — fallback to whole-page OCR
+                        logger.warning(f"Page {i+1}: YOLO detected 0 regions, falling back to whole-page OCR")
+                        ocr_result = self.ocr_service.extract_text_hybrid(
+                            image,
                             enhance=enhance_images,
-                            use_both=False  # Use only Tesseract for speed
+                            use_both=True
                         )
-                        regions_text.append({
-                            'class': region['class_name'],
-                            'text': region_ocr['text'],
-                            'confidence': region_ocr['confidence']
-                        })
-                    
-                    page_data['regions_text'] = regions_text
-                    page_data['text'] = '\n\n'.join([r['text'] for r in regions_text])
+                        page_data['regions_text'] = []
+                        page_data['text'] = ocr_result['text']
+                        page_data['confidence'] = ocr_result['confidence']
+                        page_data['yolo_fallback'] = True
                 else:
                     # OCR entire page
                     ocr_result = self.ocr_service.extract_text_hybrid(

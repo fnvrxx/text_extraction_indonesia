@@ -44,4 +44,9 @@ export const deleteJob = async (jobId) => {
     return response.data;
 };
 
+export const getPreview = async (jobId) => {
+    const response = await api.get(`/preview/${jobId}`);
+    return response.data;
+};
+
 export default api;

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import FileUpload from './components/FileUpload';
 import ProcessingOptions from './components/ProcessingOptions';
 import ProgressBar from './components/ProgressBar';
-import { uploadFile, processJob, getJobStatus, downloadResult } from './services/api';
+import ResultPreview from './components/ResultPreview';
+import { uploadFile, processJob, getJobStatus, downloadResult, getPreview } from './services/api';
 import './App.css';
 
 function App() {
@@ -13,6 +14,8 @@ function App() {
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState(null);
     const [result, setResult] = useState(null);
+    const [previewData, setPreviewData] = useState(null);
+    const [isLoadingPreview, setIsLoadingPreview] = useState(false);
 
     const [options, setOptions] = useState({
         enhance_images: true,
@@ -40,6 +43,11 @@ function App() {
                     setIsProcessing(false);
                     setResult(statusData.result);
                     clearInterval(interval);
+                    setIsLoadingPreview(true);
+                    getPreview(statusData.job_id || jobId)
+                        .then(data => setPreviewData(data))
+                        .catch(err => console.warn('Preview unavailable:', err))
+                        .finally(() => setIsLoadingPreview(false));
                 } else if (statusData.status === 'failed') {
                     console.error('Job failed:', statusData.error);
                     setIsProcessing(false);
@@ -117,6 +125,8 @@ function App() {
         setIsProcessing(false);
         setError(null);
         setResult(null);
+        setPreviewData(null);
+        setIsLoadingPreview(false);
     };
 
     return (
@@ -213,6 +223,8 @@ function App() {
                                     </div>
                                 )}
                             </div>
+
+                            <ResultPreview previewData={previewData} isLoading={isLoadingPreview} />
 
                             <div className="action-buttons">
                                 <button className="btn btn-secondary" onClick={handleReset}>

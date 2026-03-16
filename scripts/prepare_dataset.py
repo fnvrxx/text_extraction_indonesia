@@ -169,33 +169,50 @@ def verify_dataset(dataset_path='dataset'):
         return True
 
 def main():
-    """Main function"""
+    """Main function — jalankan langsung setelah anotasi selesai"""
+    import argparse
+    parser = argparse.ArgumentParser(description='Prepare YOLO dataset')
+    parser.add_argument('--images', default='raw_data/images', help='Folder gambar sumber')
+    parser.add_argument('--labels', default='raw_data/labels', help='Folder label .txt sumber')
+    parser.add_argument('--output', default='dataset', help='Folder output dataset')
+    args = parser.parse_args()
+
     print("="*60)
     print("YOLO Dataset Preparation Tool")
     print("="*60)
-    
-    # Example usage
-    print("\nUsage:")
-    print("1. Put all images in: raw_data/images/")
-    print("2. Put all labels in: raw_data/labels/")
-    print("3. Run this script")
-    print("\nOr use programmatically:")
-    print("""
-from prepare_dataset import create_dataset_structure, split_dataset, create_yaml_config
 
-# Create structure
-create_dataset_structure('my_dataset')
+    src_images = Path(args.images)
+    src_labels = Path(args.labels)
 
-# Split data
-split_dataset(
-    source_images='raw_data/images',
-    source_labels='raw_data/labels',
-    output_path='my_dataset'
-)
+    if not src_images.exists():
+        print(f"\n⚠ Folder gambar tidak ditemukan: {src_images}")
+        print("  Buat folder dan isi dengan gambar yang sudah dianotasi.")
+        print("  Atau jalankan dulu: python scripts/pdf_to_training_images.py")
+        return
 
-# Create config
-create_yaml_config('my_dataset', classes=['text', 'table', 'image'])
-    """)
+    img_count = len(list(src_images.glob('*.jpg')) +
+                    list(src_images.glob('*.png')) +
+                    list(src_images.glob('*.jpeg')))
+    lbl_count = len(list(src_labels.glob('*.txt'))) if src_labels.exists() else 0
+
+    print(f"\nGambar ditemukan : {img_count}")
+    print(f"Label ditemukan  : {lbl_count}")
+
+    if img_count == 0:
+        print("⚠ Tidak ada gambar. Hentikan.")
+        return
+    if lbl_count == 0:
+        print("⚠ Tidak ada label. Anotasi dulu dengan LabelImg atau Roboflow.")
+        return
+
+    create_dataset_structure(args.output)
+    split_dataset(args.images, args.labels, args.output)
+    create_yaml_config(args.output)
+    ready = verify_dataset(args.output)
+
+    if ready:
+        print(f"\nJalankan training:")
+        print(f"  python scripts/train_yolo.py --data {args.output}/dataset.yaml --model n --epochs 100")
 
 if __name__ == '__main__':
     main()

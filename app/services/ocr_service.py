@@ -7,7 +7,7 @@ import easyocr
 import cv2
 import numpy as np
 from PIL import Image
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import logging
 from pathlib import Path
 
