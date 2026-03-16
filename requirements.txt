@@ -1,11 +1,11 @@
 # Web Framework
 fastapi==0.109.0
 uvicorn[standard]==0.27.0
-python-multipart==0.0.6
+python-multipart>=0.0.9
 
 # OCR Engines
 pytesseract==0.3.10
-easyocr==1.7.1
+easyocr>=1.7.1
 
 # YOLO & Computer Vision
 ultralytics>=8.3.0
@@ -24,4 +24,4 @@ pandas==2.2.0
 
 # Utilities
 python-jose[cryptography]==3.3.0
-aiofiles==23.2.1
+aiofiles>=22.0.0

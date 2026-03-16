@@ -9,158 +9,274 @@ Sistem ekstraksi data otomatis dari dokumen PDF/Excel/Word menggunakan OCR dan Y
 - [ ] Fix issue terkait web (stuck di upload document)
 - [ ] Integrasi database untuk persistensi job
 
-## ✨ Fitur Utama
+---
 
-- 🔍 **OCR Hybrid**: Menggunakan Tesseract dan EasyOCR untuk akurasi maksimal
-- 🎯 **YOLO Layout Detection**: Deteksi otomatis tabel, teks, dan struktur dokumen
-- 🌙 **Low-Light Enhancement**: Pre-processing khusus untuk foto gelap/low light
-- 📄 **Multi-Format Support**: PDF, Excel (.xlsx, .xls), Word (.docx)
-- 📊 **Export ke Excel**: Hasil ekstraksi otomatis di-export ke format Excel
-- 🌐 **Web Interface**: Antarmuka web modern dan responsif
-- ⚡ **Real-time Progress**: Monitor progress ekstraksi secara real-time
+## End-to-End Guide
 
-## 🛠️ Technology Stack
+### Step 1 — Install System Dependencies
 
-### Backend
-
-- **FastAPI**: Modern Python web framework
-- **Tesseract OCR**: Engine OCR utama
-- **EasyOCR**: OCR alternatif untuk akurasi lebih baik
-- **YOLOv11**: Object detection untuk layout analysis
-- **OpenCV**: Image processing dan enhancement
-- **Pandas & OpenPyXL**: Excel processing
-
-### Frontend
-
-- **React 18**: Modern UI library
-- **Vite**: Fast build tool
-- **Axios**: HTTP client
-- **React Dropzone**: File upload dengan drag & drop
-
-## 📋 Prerequisites
-
-- Python 3.8+
-- Node.js 16+
-- Tesseract OCR
-- Poppler (untuk PDF to image conversion)
-
-### Install Tesseract & Poppler (macOS)
-
+**macOS:**
 ```bash
-brew install tesseract
-brew install poppler
+brew install tesseract tesseract-lang poppler
 ```
 
-### Install Tesseract & Poppler (Ubuntu/Debian)
-
+**Ubuntu/Debian:**
 ```bash
-sudo apt-get install tesseract-ocr
-sudo apt-get install poppler-utils
+sudo apt-get update
+sudo apt-get install tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng poppler-utils
 ```
 
-## 🚀 Installation
+Verifikasi instalasi:
+```bash
+tesseract --version
+pdftoppm -h
+```
 
-### 1. Clone Repository
+---
+
+### Step 2 — Clone Repository
 
 ```bash
 git clone https://github.com/fnvrxx/text_extraction_indonesia.git
+cd text_extraction_indonesia
 ```
 
-### 2. Setup Backend
+---
+
+### Step 3 — Setup Backend (Python)
 
 ```bash
-# Create virtual environment
+# Buat virtual environment
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# Aktifkan virtual environment
+source venv/bin/activate        # macOS/Linux
+# atau
+venv\Scripts\activate           # Windows
+
+# Install dependencies Python
 pip install -r requirements.txt
 ```
 
-### 3. Setup Frontend
+Verifikasi backend bisa jalan:
+```bash
+python test_components.py
+```
+
+---
+
+### Step 4 — Setup Frontend (React)
 
 ```bash
 cd frontend
 npm install
+cd ..
 ```
 
-## 🎮 Usage
+---
 
-### Development Mode
+### Step 5 — Jalankan Aplikasi
 
-**Terminal 1 - Backend:**
+Buka **dua terminal** secara bersamaan.
 
+**Terminal 1 — Backend:**
 ```bash
-# From project root
 source venv/bin/activate
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-**Terminal 2 - Frontend:**
-
+**Terminal 2 — Frontend:**
 ```bash
 cd frontend
 npm run dev
 ```
 
-Akses aplikasi di: **http://localhost:3000**
+Akses aplikasi:
+- **Web App**: http://localhost:3000
+- **API Docs (Swagger)**: http://localhost:8000/docs
+- **Health Check**: http://localhost:8000/health
 
-### Production Mode
+---
 
+### Step 6 — Gunakan Aplikasi (UI)
+
+1. **Upload File**
+   - Buka http://localhost:3000
+   - Drag & drop file PDF / Excel / Word ke area upload
+   - Atau klik untuk browse file (maks 50MB)
+
+2. **Pilih Processing Options**
+   - **Enhance Low-Light Images** — Aktifkan jika foto dokumen gelap/kurang cahaya
+   - **Use YOLO Layout Detection** — Gunakan YOLO untuk deteksi tabel & struktur
+   - **Force OCR** — Paksa OCR meski PDF sudah berisi teks
+   - **Use Both OCR Engines** — Bandingkan Tesseract & EasyOCR (lebih lambat)
+
+3. **Mulai Proses**
+   - Klik tombol **"Start Extraction"**
+   - Pantau progress bar hingga selesai
+
+4. **Download Hasil**
+   - Klik tombol **"Download Excel"**
+   - File `.xlsx` berisi hasil ekstraksi teks/tabel
+
+---
+
+### Step 7 — Gunakan via API (Opsional)
+
+Jika ingin menggunakan tanpa UI, gunakan curl:
+
+**Upload file:**
 ```bash
-# Build frontend
-cd frontend
-npm run build
-
-# Run backend (serves both API and frontend)
-cd ..
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+curl -X POST "http://localhost:8000/api/upload" \
+  -F "file=@dokumen.pdf"
+# Response: {"job_id": "abc123", ...}
 ```
 
-## 📖 API Documentation
+**Mulai proses:**
+```bash
+curl -X POST "http://localhost:8000/api/process/abc123" \
+  -H "Content-Type: application/json" \
+  -d '{"enhance_images": true, "use_yolo": true, "force_ocr": false}'
+```
 
-Setelah backend berjalan, akses dokumentasi API interaktif di:
+**Cek status:**
+```bash
+curl "http://localhost:8000/api/status/abc123"
+# Response: {"status": "completed", "progress": 100, ...}
+```
 
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+**Download hasil:**
+```bash
+curl -O "http://localhost:8000/api/download/abc123"
+```
 
-### Main Endpoints
+**Lihat semua job:**
+```bash
+curl "http://localhost:8000/api/jobs"
+```
 
-- `POST /api/upload` - Upload file dokumen
-- `POST /api/process/{job_id}` - Mulai proses ekstraksi
-- `GET /api/status/{job_id}` - Cek status processing
-- `GET /api/download/{job_id}` - Download hasil Excel
-- `DELETE /api/job/{job_id}` - Hapus job dan cleanup files
+**Hapus job:**
+```bash
+curl -X DELETE "http://localhost:8000/api/job/abc123"
+```
 
-## 🎨 Processing Options
+---
 
-- **Enhance Low-Light Images**: Aktifkan enhancement untuk foto gelap
-- **Use YOLO Layout Detection**: Gunakan YOLO untuk deteksi struktur dokumen
-- **Force OCR**: Paksa OCR bahkan untuk PDF text-based
-- **Use Both OCR Engines**: Bandingkan hasil Tesseract dan EasyOCR (lebih lambat)
+## Troubleshooting
 
-## 🔧 Image Enhancement Pipeline
+**Tesseract not found:**
+```bash
+# macOS
+brew install tesseract
 
-Untuk foto low-light, sistem melakukan:
+# Ubuntu
+sudo apt-get install tesseract-ocr
+```
 
-1. **Gamma Correction**: Meningkatkan brightness
-2. **CLAHE**: Contrast Limited Adaptive Histogram Equalization
-3. **Bilateral Filter**: Noise reduction dengan preservasi edges
-4. **Adaptive Thresholding**: Pemisahan teks dari background
-5. **Morphological Operations**: Cleanup hasil
-6. **Deskewing**: Koreksi kemiringan dokumen
-7. **Shadow Removal**: Menghilangkan bayangan
+**Poppler not found (PDF gagal diproses):**
+```bash
+# macOS
+brew install poppler
 
-## 📁 Project Structure
+# Ubuntu
+sudo apt-get install poppler-utils
+```
+
+**Module not found / import error:**
+```bash
+# Pastikan virtual environment aktif
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**Frontend stuck / tidak bisa upload:**
+1. Pastikan backend berjalan di port 8000
+2. Buka DevTools browser → tab Network → cek request ke `/api/upload`
+3. Cek logs di terminal backend
+4. Lihat [DEBUGGING.md](DEBUGGING.md) untuk panduan lengkap
+
+**Progress bar tidak bergerak:**
+```bash
+# Cek status job secara manual
+curl "http://localhost:8000/api/status/{job_id}"
+
+# Lihat semua jobs
+curl "http://localhost:8000/api/jobs"
+```
+
+---
+
+## Docker (Alternatif)
+
+```bash
+# Build dan jalankan semua service
+docker-compose up --build
+
+# Akses di http://localhost:8000
+```
+
+---
+
+## Cloud Deployment
+
+### Railway
+1. Push code ke GitHub
+2. Connect repository di [railway.app](https://railway.app)
+3. Deploy otomatis
+
+### Render
+1. Create new Web Service → connect repo
+2. Build command: `pip install -r requirements.txt && cd frontend && npm install && npm run build`
+3. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+---
+
+## Fitur Utama
+
+- **OCR Hybrid** — Tesseract + EasyOCR untuk akurasi maksimal
+- **YOLO Layout Detection** — Deteksi otomatis tabel, teks, dan struktur dokumen
+- **Low-Light Enhancement** — Pre-processing untuk foto gelap/low light
+- **Multi-Format** — PDF, Excel (.xlsx, .xls), Word (.docx)
+- **Export Excel** — Hasil ekstraksi otomatis di-export ke `.xlsx`
+- **Web Interface** — UI modern dengan drag & drop
+- **Real-time Progress** — Monitor progress ekstraksi secara live
+
+### Image Enhancement Pipeline (untuk foto low-light)
+1. Gamma Correction — tingkatkan brightness
+2. CLAHE — Contrast Limited Adaptive Histogram Equalization
+3. Bilateral Filter — noise reduction dengan preservasi edges
+4. Adaptive Thresholding — pisahkan teks dari background
+5. Morphological Operations — cleanup hasil
+6. Deskewing — koreksi kemiringan dokumen
+7. Shadow Removal — hilangkan bayangan
+
+---
+
+## Tech Stack
+
+| Layer | Teknologi |
+|---|---|
+| Backend | FastAPI, Python 3.8+ |
+| OCR | Tesseract OCR, EasyOCR |
+| Detection | YOLOv11 (Ultralytics) |
+| Image Processing | OpenCV |
+| Data | Pandas, OpenPyXL |
+| Frontend | React 18, Vite |
+| HTTP Client | Axios |
+| File Upload | React Dropzone |
+
+---
+
+## Project Structure
 
 ```
 text_extraction/
 ├── app/
-│   ├── main.py                 # FastAPI application
+│   ├── main.py                 # FastAPI application & endpoints
 │   ├── models/
 │   │   └── schemas.py          # Pydantic models
 │   ├── services/
-│   │   ├── image_enhancer.py   # Image enhancement (low-light)
+│   │   ├── image_enhancer.py   # Low-light enhancement
 │   │   ├── ocr_service.py      # OCR processing
 │   │   ├── yolo_service.py     # YOLO layout detection
 │   │   ├── pdf_processor.py    # PDF processing
@@ -173,61 +289,27 @@ text_extraction/
 │   ├── src/
 │   │   ├── App.jsx             # Main React component
 │   │   ├── App.css             # Styling
-│   │   ├── components/         # React components
+│   │   ├── components/         # UI components
 │   │   └── services/           # API client
 │   └── package.json
-├── uploads/                     # Uploaded files (auto-created)
-├── results/                     # Extraction results (auto-created)
-└── requirements.txt
+├── uploads/                    # Uploaded files (auto-created)
+├── results/                    # Extraction results (auto-created)
+├── requirements.txt
+├── QUICKSTART.md
+└── DEBUGGING.md
 ```
 
-## 🐳 Docker Deployment
+---
 
-```bash
-# Build image
-docker build -t ocr-yolo-app .
-
-# Run container
-docker run -p 8000:8000 ocr-yolo-app
-```
-
-## ☁️ Cloud Deployment
-
-### Railway
-
-1. Push code ke GitHub
-2. Connect repository di Railway
-3. Deploy otomatis
-
-### Render
-
-1. Create new Web Service
-2. Connect repository
-3. Set build command: `pip install -r requirements.txt && cd frontend && npm install && npm run build`
-4. Set start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-
-## 🧪 Testing
-
-```bash
-# Test dengan sample file
-curl -X POST "http://localhost:8000/api/upload" \
-  -F "file=@sample.pdf"
-```
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📝 License
+## License
 
 MIT License
 
-## 👨‍💻 Author
+## Author
 
-Fajar Adie Santosa
-with help Claude Code
+Fajar Adie Santosa — with help of Claude Code
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Tesseract OCR Team
 - EasyOCR by JaidedAI
